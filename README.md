@@ -1,6 +1,6 @@
 # LABSoft-v2-ADC-Module-Only
 
-The **ADC module** of LABSoft v2: a Raspberry Pi Zero 2W samples two **ADS7883** ADCs over SPI with DMA and streams the data over WebSocket to a browser oscilloscope. This repository covers only that ADC path (server and client). The full LABSoft v2 instrument, with the overall oscilloscope hardware and the function generator, is kept in a separate repository. The `FunctionGenerator/` folder still contains the early function generator pages from the combined project.
+The **ADC module** of LABSoft v2: a Raspberry Pi Zero 2W samples two **ADS7883** ADCs over SPI with DMA and streams the data over WebSocket to a browser oscilloscope. This repository covers only that ADC path (server and client). The full LABSoft v2 instrument, with the overall oscilloscope hardware and the function generator, is kept in a separate repository. The function generator pages from the combined project are in `WebClient/FunctionGenerator/`.
 
 ```mermaid
 flowchart LR
@@ -15,12 +15,12 @@ flowchart LR
 ```text
 LABSoft-v2-ADC-Module-Only/
   README.md
-  Oscilloscope/
-    WebClient/         Browser front end (UI, Go/WASM client, design notes)
-    WebServer/         Raspberry Pi Zero 2W backend (ADC capture and WebSocket)
-  FunctionGenerator/
-    WebClient/         Early function generator pages from the combined project
-  Shared/              Pages and scripts used by both (home page, theme, scaling, WASM loader)
+  WebClient/
+    Oscilloscope/        Browser front end (UI, Go/WASM client, design notes)
+    FunctionGenerator/   Early function generator pages from the combined project
+    Shared/              Home page, theme, scaling and the WASM loader
+  WebServer/
+    Oscilloscope/        Raspberry Pi Zero 2W backend (ADC capture and WebSocket)
 ```
 
 ## Quick start
@@ -33,27 +33,27 @@ LABSoft-v2-ADC-Module-Only/
 
 | File | Purpose |
 |---|---|
-| `Shared/LABSoft.html` | Main entry page |
-| `Shared/ui-theme.css` / `ui-theme.js`, `Shared/labsoft-viewport-scale.js` | Light/dark theme and page scaling |
-| `Shared/wasm_exec.js`, `Shared/wasm-loader.js` | Go WASM runtime and loader |
-| `Oscilloscope/WebClient/Oscilloscope.html` / `Oscilloscope.js` / `Oscilloscope.css` | Oscilloscope UI (WebGL plot, software triggering, measurement cursors) |
-| `Oscilloscope/WebClient/stream_webClient_wasm.go` -> `stream_webClient.wasm` | WebSocket client compiled to WebAssembly |
-| `Oscilloscope/WebClient/adc_stream_metrics_client.html` | ADC stream metrics client (standalone page) |
-| `Oscilloscope/WebClient/stream_webClient.go` | Native Go console client (not built for the browser). Reads the server URL from the `LABSOFT_WS_URL` environment variable |
-| `Oscilloscope/WebClient/DOCS/` | Design notes, e.g. [software triggering and data path](Oscilloscope/WebClient/DOCS/Software_Triggering_and_WebClient.md) |
-| `FunctionGenerator/WebClient/Function Generator.html` / `FunctionGenerator.js` / `Function Generator.css` | Function generator UI |
+| `WebClient/Shared/LABSoft.html` | Main entry page |
+| `WebClient/Shared/ui-theme.css` / `ui-theme.js`, `WebClient/Shared/labsoft-viewport-scale.js` | Light/dark theme and page scaling |
+| `WebClient/Shared/wasm_exec.js`, `WebClient/Shared/wasm-loader.js` | Go WASM runtime and loader |
+| `WebClient/Oscilloscope/Oscilloscope.html` / `Oscilloscope.js` / `Oscilloscope.css` | Oscilloscope UI (WebGL plot, software triggering, measurement cursors) |
+| `WebClient/Oscilloscope/stream_webClient_wasm.go` -> `stream_webClient.wasm` | WebSocket client compiled to WebAssembly |
+| `WebClient/Oscilloscope/adc_stream_metrics_client.html` | ADC stream metrics client (standalone page) |
+| `WebClient/Oscilloscope/stream_webClient.go` | Native Go console client (not built for the browser). Reads the server URL from the `LABSOFT_WS_URL` environment variable |
+| `WebClient/Oscilloscope/DOCS/` | Design notes, e.g. [software triggering and data path](WebClient/Oscilloscope/DOCS/Software_Triggering_and_WebClient.md) |
+| `WebClient/FunctionGenerator/Function Generator.html` / `FunctionGenerator.js` / `Function Generator.css` | Function generator UI |
 ### Run
 
-Serve the repository root with any static web server (the pages link to each other and to `Shared/` with relative paths), then open a page in your browser:
+Serve the repository root with any static web server (the pages link to each other and to `WebClient/Shared/` with relative paths), then open a page in your browser:
 
 ```bash
 cd LABSoft-v2-ADC-Module-Only
 python -m http.server 8000
 ```
 
-- Main page: <http://localhost:8000/Shared/LABSoft.html>
-- Oscilloscope: <http://localhost:8000/Oscilloscope/WebClient/Oscilloscope.html>
-- Function generator: <http://localhost:8000/FunctionGenerator/WebClient/Function%20Generator.html>
+- Main page: <http://localhost:8000/WebClient/Shared/LABSoft.html>
+- Oscilloscope: <http://localhost:8000/WebClient/Oscilloscope/Oscilloscope.html>
+- Function generator: <http://localhost:8000/WebClient/FunctionGenerator/Function%20Generator.html>
 
 By default the client connects to `ws://lab2pi0host.local:8080/ws`. To use a different address, set it before the scripts load:
 
@@ -70,7 +70,7 @@ Only needed after editing `stream_webClient_wasm.go`.
 PowerShell:
 
 ```powershell
-cd Oscilloscope/WebClient
+cd WebClient/Oscilloscope
 $env:GOOS="js"; $env:GOARCH="wasm"; go build -o stream_webClient.wasm stream_webClient_wasm.go
 Remove-Item Env:GOOS, Env:GOARCH
 ```
@@ -78,7 +78,7 @@ Remove-Item Env:GOOS, Env:GOARCH
 Bash:
 
 ```bash
-cd Oscilloscope/WebClient
+cd WebClient/Oscilloscope
 GOOS=js GOARCH=wasm go build -o stream_webClient.wasm stream_webClient_wasm.go
 ```
 
@@ -87,21 +87,21 @@ GOOS=js GOARCH=wasm go build -o stream_webClient.wasm stream_webClient_wasm.go
 To check the server without a browser, run the native Go client (PowerShell shown):
 
 ```powershell
-cd Oscilloscope/WebClient
+cd WebClient/Oscilloscope
 $env:LABSOFT_WS_URL = "ws://lab2pi0host.local:8080/ws"
 go run stream_webClient.go
 ```
 
 ## WebServer
 
-C server for the Raspberry Pi Zero 2W. It samples an **ADS7883** SPI ADC using DMA and streams the data over WebSocket with libwebsockets. See [`Oscilloscope/WebServer/readme.md`](Oscilloscope/WebServer/readme.md) for the data format and RNDIS (USB network) setup, and [`Oscilloscope/WebServer/docs/`](Oscilloscope/WebServer/docs) for measurement notes.
+C server for the Raspberry Pi Zero 2W. It samples an **ADS7883** SPI ADC using DMA and streams the data over WebSocket with libwebsockets. See [`WebServer/Oscilloscope/readme.md`](WebServer/Oscilloscope/readme.md) for the data format and RNDIS (USB network) setup, and [`WebServer/Oscilloscope/docs/`](WebServer/Oscilloscope/docs) for measurement notes.
 
 ### Build
 
 ```bash
 sudo apt install build-essential libwebsockets-dev git
 git clone https://github.com/KatsuTeishoku/LABSoft-v2-ADC-Module-Only.git
-cd LABSoft-v2-ADC-Module-Only/Oscilloscope/WebServer
+cd LABSoft-v2-ADC-Module-Only/WebServer/Oscilloscope
 make
 ```
 
@@ -140,7 +140,7 @@ sudo ./rpi_adc_stream_web -W [options]
 | `-T` | Test mode |
 | `-B`, `-O`, `-V` | Show buffer info, print stream to stdout, verbose hex output |
 
-The authoritative list is the option handling in `main()` in `Oscilloscope/WebServer/rpi_adc_stream_web.c`.
+The authoritative list is the option handling in `main()` in `WebServer/Oscilloscope/rpi_adc_stream_web.c`.
 
 ### Typical run setup
 
@@ -163,7 +163,7 @@ Also remove `console=serial0,115200` from `/boot/cmdline.txt`. The code assumes 
 **Run the server on the Pi**
 
 ```bash
-cd ~/LABSoft-v2-ADC-Module-Only/Oscilloscope/WebServer
+cd ~/LABSoft-v2-ADC-Module-Only/WebServer/Oscilloscope
 sudo ./rpi_adc_stream_web -W -H -K 12500000 -N 2000 -R 200000
 ```
 
@@ -192,7 +192,7 @@ cd LABSoft-v2-ADC-Module-Only
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/Oscilloscope/WebClient/Oscilloscope.html>. Set the **SPI clock** dropdown to the same value as `-K`, then set the sampling rate. A good run shows a clean sine and `Drops: 0` and `Overruns: 0` in the status bar at the bottom.
+Open <http://localhost:8000/WebClient/Oscilloscope/Oscilloscope.html>. Set the **SPI clock** dropdown to the same value as `-K`, then set the sampling rate. A good run shows a clean sine and `Drops: 0` and `Overruns: 0` in the status bar at the bottom.
 
 **Other checks**
 
@@ -251,18 +251,18 @@ All code is edited on the PC in this repository and pushed to GitHub. The Raspbe
 ```bash
 cd ~
 git clone https://github.com/KatsuTeishoku/LABSoft-v2-ADC-Module-Only.git
-cd LABSoft-v2-ADC-Module-Only/Oscilloscope/WebServer
+cd LABSoft-v2-ADC-Module-Only/WebServer/Oscilloscope
 make clean && make
 ```
 
 **On the Raspberry Pi (after each push):**
 
 ```bash
-cd ~/LABSoft-v2-ADC-Module-Only && git pull --ff-only && cd Oscilloscope/WebServer && make clean && make
+cd ~/LABSoft-v2-ADC-Module-Only && git pull --ff-only && cd WebServer/Oscilloscope && make clean && make
 ```
 
 Do not edit files on the Pi, so a pull never conflicts. Compiled binaries and `.exe` files are not tracked (see `.gitignore`).
 ## Credits and license
 
-- **LABSoft** by [glenbenatiro](https://github.com/glenbenatiro/LABSoft): the original LABSoft, a C++ GUI application for Lab in a Box (a Raspberry Pi-powered electronics trainer kit). This project builds on it: the LABSoft name, the instrument design and the `LAB_*` / `LABSoft_Presenter_*` source files in `Oscilloscope/WebServer/` come from or follow that work.
-- **Raspberry Pi DMA and streaming code** in `Oscilloscope/WebServer/` is adapted from Jeremy P Bentham's Raspberry Pi ADC work (Apache License 2.0), reworked here for the ADS7883. Original copyright and license notices are kept in the source files. Check them before reusing or redistributing that code.
+- **LABSoft** by [glenbenatiro](https://github.com/glenbenatiro/LABSoft): the original LABSoft, a C++ GUI application for Lab in a Box (a Raspberry Pi-powered electronics trainer kit). This project builds on it: the LABSoft name, the instrument design and the `LAB_*` / `LABSoft_Presenter_*` source files in `WebServer/Oscilloscope/` come from or follow that work.
+- **Raspberry Pi DMA and streaming code** in `WebServer/Oscilloscope/` is adapted from Jeremy P Bentham's Raspberry Pi ADC work (Apache License 2.0), reworked here for the ADS7883. Original copyright and license notices are kept in the source files. Check them before reusing or redistributing that code.

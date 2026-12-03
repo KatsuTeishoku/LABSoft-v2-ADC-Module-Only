@@ -4,11 +4,11 @@
 *.out
 *.o
 
-# Raspberry Pi server builds (see Oscilloscope/WebServer/Makefile)
-Oscilloscope/WebServer/rpi_disp_dma
-Oscilloscope/WebServer/rpi_adc_stream
-Oscilloscope/WebServer/rpi_adc_stream_web
-Oscilloscope/WebServer/rpi_websocket_server
+# Raspberry Pi server builds (see WebServer/Oscilloscope/Makefile)
+WebServer/Oscilloscope/rpi_disp_dma
+WebServer/Oscilloscope/rpi_adc_stream
+WebServer/Oscilloscope/rpi_adc_stream_web
+WebServer/Oscilloscope/rpi_websocket_server
 
 # Editor / OS
 .vscode/
