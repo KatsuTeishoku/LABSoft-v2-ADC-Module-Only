@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  Copies the Raspberry Pi WebServer source (over the Samba share) into WebServer/ in this repo.
+  Copies the Raspberry Pi WebServer source (over the Samba share) into Oscilloscope/WebServer/ in this repo.
 
 .DESCRIPTION
   The Pi is where WebServer code is edited. This mirrors it into the repo so it can be
   committed and pushed from the PC. It does NOT commit or push; review `git status` first.
 
   Compiled binaries, .exe files, PDFs, and the Pi's own .git/.vscode folders are skipped.
-  /MIR makes WebServer/ match the Pi exactly, so do not edit WebServer/ on the PC.
+  /MIR makes Oscilloscope/WebServer/ match the Pi exactly, so do not edit Oscilloscope/WebServer/ on the PC.
 
 .EXAMPLE
   .\sync-webserver.ps1
@@ -19,7 +19,7 @@ param(
     [switch]$DryRun
 )
 
-$dest = Join-Path $PSScriptRoot "WebServer"
+$dest = Join-Path $PSScriptRoot "Oscilloscope\WebServer"
 
 if (-not (Test-Path -LiteralPath $Source)) {
     Write-Error "Pi share not found: $Source. Is the Samba drive (Z:) connected?"
@@ -42,7 +42,7 @@ if ($code -ge 8) { Write-Error "robocopy failed (exit $code)"; exit $code }
 Write-Host ""
 if ($DryRun) { Write-Host "Dry run only; nothing was changed." -ForegroundColor Yellow; exit 0 }
 
-git -C $PSScriptRoot status --short -- WebServer
+git -C $PSScriptRoot status --short -- Oscilloscope/WebServer
 Write-Host ""
 Write-Host "Review the changes above, then:" -ForegroundColor Cyan
 Write-Host "  git add -A; git commit -m `"Update WebServer from Pi`"; git push"
