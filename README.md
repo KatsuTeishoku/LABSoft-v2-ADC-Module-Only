@@ -163,6 +163,13 @@ Also remove `console=serial0,115200` from `/boot/cmdline.txt`. The code assumes 
 **Run the server on the Pi**
 
 ```bash
+cd ~/LABSoft-v2-ADC-Module-Only/WebServer
+make && make run
+```
+
+`make run` starts `sudo ./rpi_adc_stream_web -W -H -K 12500000 -N 2000 -R 200000` and Ctrl+C stops it. To build or run from the oscilloscope folder directly:
+
+```bash
 cd ~/LABSoft-v2-ADC-Module-Only/WebServer/Oscilloscope
 sudo ./rpi_adc_stream_web -W -H -K 12500000 -N 2000 -R 200000
 ```
